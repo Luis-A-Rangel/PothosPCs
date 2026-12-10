@@ -20,8 +20,13 @@
                             {{ error }}
                         </div>
                     {% endif %}
+                    {% if registered %}
+                        <div class="alert alert-success">
+                            Account created! Please log in.
+                        </div>
+                    {% endif %}
 
-                    <form method="POST">
+                    <form method="POST" action="{{ url_for('customers.login') }}">
 
                         <div class="mb-3">
                             <label class="form-label">Email Address</label>

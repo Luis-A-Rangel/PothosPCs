@@ -59,16 +59,13 @@ def register():
 
                     connection.commit()
 
-                    session["customer_id"] = cursor.lastrowid
-                    session["customer_name"] = first_name
-
                     success = "Your account was created successfully!"
 
                 cursor.close()
                 connection.close()
 
                 if success:
-                    return redirect(url_for("main.home"))
+                    return render_template("login.html", error=error, registered=request.args.get("registered"))
 
     return render_template(
         "register.html",
@@ -108,7 +105,9 @@ def login():
 
             if customer and check_password_hash(customer["password"], password):
 
+                saved_cart = session.get("cart", {})
                 session.clear()
+                session["cart"] = saved_cart
 
                 session["customer_id"] = customer["customer_ID"]
                 session["customer_name"] = customer["first_Name"]
