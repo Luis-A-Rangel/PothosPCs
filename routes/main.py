@@ -15,7 +15,7 @@ def home():
         cursor = connection.cursor(dictionary=True)
 
         cursor.execute("""
-            SELECT pc_ID, model_name, price, specs, type
+                SELECT pc_ID, model_name, price, specs, type, image
             FROM PC
             WHERE is_featured = TRUE
         """)

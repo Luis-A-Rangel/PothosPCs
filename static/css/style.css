@@ -356,3 +356,183 @@ body {
     width: 22px;
     height: 22px;
 }
+
+/* =========================
+   POTHOS GREEN THEME
+   ========================= */
+:root {
+    --pothos-green: #2a7d4f;
+    --pothos-dark: #173f2b;
+    --pothos-light: #eef7f0;
+    --pothos-mid: #cfe5d6;
+    --pothos-gold: #e0b84c;
+
+    --bs-link-color: #2a7d4f;
+    --bs-link-color-rgb: 42, 125, 79;
+    --bs-link-hover-color: #173f2b;
+    --bs-link-hover-color-rgb: 23, 63, 43;
+}
+
+/* Buttons */
+.btn-dark {
+    --bs-btn-bg: var(--pothos-green);
+    --bs-btn-border-color: var(--pothos-green);
+    --bs-btn-hover-bg: var(--pothos-dark);
+    --bs-btn-hover-border-color: var(--pothos-dark);
+    --bs-btn-active-bg: var(--pothos-dark);
+    --bs-btn-active-border-color: var(--pothos-dark);
+    --bs-btn-disabled-bg: var(--pothos-green);
+    --bs-btn-disabled-border-color: var(--pothos-green);
+}
+
+.btn-outline-dark {
+    --bs-btn-color: var(--pothos-green);
+    --bs-btn-border-color: var(--pothos-green);
+    --bs-btn-hover-bg: var(--pothos-green);
+    --bs-btn-hover-border-color: var(--pothos-green);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-active-bg: var(--pothos-dark);
+    --bs-btn-active-border-color: var(--pothos-dark);
+    --bs-btn-active-color: #ffffff;
+}
+
+.badge.bg-dark {
+    background-color: var(--pothos-green) !important;
+}
+
+/* Forms */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--pothos-green);
+    box-shadow: 0 0 0 0.25rem rgba(42, 125, 79, 0.25);
+}
+
+.form-check-input:checked {
+    background-color: var(--pothos-green);
+    border-color: var(--pothos-green);
+}
+
+/* Navbar: dark green with white text and a gold edge */
+.navbar.bg-white {
+    background-color: var(--pothos-dark) !important;
+    border-bottom: 4px solid var(--pothos-gold) !important;
+}
+
+.navbar {
+    --bs-navbar-color: rgba(255, 255, 255, 0.85);
+    --bs-navbar-hover-color: #ffffff;
+    --bs-navbar-active-color: #ffffff;
+    --bs-navbar-brand-color: #ffffff;
+    --bs-navbar-brand-hover-color: #ffffff;
+    --bs-navbar-toggler-border-color: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 2px 10px rgba(23, 63, 43, 0.25);
+}
+
+.navbar .navbar-brand {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.navbar .navbar-toggler-icon {
+    filter: invert(1) brightness(200%);
+}
+
+/* White button on the dark navbar */
+.navbar .btn-dark {
+    --bs-btn-color: var(--pothos-dark);
+    --bs-btn-bg: #ffffff;
+    --bs-btn-border-color: #ffffff;
+    --bs-btn-hover-color: var(--pothos-dark);
+    --bs-btn-hover-bg: var(--pothos-mid);
+    --bs-btn-hover-border-color: var(--pothos-mid);
+    --bs-btn-active-color: var(--pothos-dark);
+    --bs-btn-active-bg: var(--pothos-mid);
+    --bs-btn-active-border-color: var(--pothos-mid);
+}
+
+/* Hero: green gradient with white text */
+.hero-section {
+    background: linear-gradient(135deg, var(--pothos-green) 0%, var(--pothos-dark) 100%);
+}
+
+.hero-section h1,
+.hero-section p {
+    color: #ffffff;
+}
+
+.hero-section .btn-dark {
+    --bs-btn-color: var(--pothos-dark);
+    --bs-btn-bg: #ffffff;
+    --bs-btn-border-color: #ffffff;
+    --bs-btn-hover-color: var(--pothos-dark);
+    --bs-btn-hover-bg: var(--pothos-mid);
+    --bs-btn-hover-border-color: var(--pothos-mid);
+}
+
+/* Cards: images and hover lift */
+.pc-card-image {
+    height: 220px;
+    background-color: var(--pothos-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--pothos-green);
+    border-bottom: 1px solid var(--pothos-mid);
+}
+
+.pc-card-image img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    padding: 12px;
+}
+
+.card {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(23, 63, 43, 0.2) !important;
+}
+
+/* Product page, cart, checkout */
+.product-tag {
+    background-color: var(--pothos-green);
+}
+
+.product-info,
+.product-image,
+.cart-item,
+.account-order-card {
+    background-color: var(--pothos-light);
+}
+
+/* Account and admin pages */
+.account-sidebar {
+    background-color: var(--pothos-mid);
+}
+
+.account-sidebar .nav-link {
+    color: var(--pothos-green);
+}
+
+.account-sidebar .nav-link:hover,
+.account-sidebar .nav-link.active {
+    background-color: #ffffff;
+    color: var(--pothos-dark);
+}
+
+/* Footer */
+.site-footer {
+    background-color: var(--pothos-dark);
+}
+
+.site-footer p {
+    color: var(--pothos-mid);
+}
+
+.site-footer a:hover {
+    color: var(--pothos-gold);
+}

@@ -1,4 +1,3 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Home | PothosPCs{% endblock %}
@@ -11,7 +10,7 @@
         <div class="row align-items-center">
 
             <!-- HERO TEXT -->
-            <div class="col-lg-6">
+            <div class="col-lg-8">
                 <h1>Find the Perfect PC for Your Setup</h1>
 
                 <p>
@@ -20,23 +19,10 @@
                 </p>
 
                 <div class="hero-buttons">
-                    <a href="#" class="btn btn-dark btn-lg me-2">
+                    <a href="{{ url_for('products.shop') }}" class="btn btn-dark btn-lg">
                         Shop PCs
                     </a>
-
-                    <a href="#" class="btn btn-outline-dark btn-lg">
-                        Explore Parts
-                    </a>
                 </div>
-            </div>
-
-            <!-- HERO IMAGE -->
-            <div class="col-lg-6 text-center mt-4 mt-lg-0">
-                <img
-                    src="{{ url_for('static', filename='images/hero-pc.png') }}"
-                    alt="Custom gaming PC"
-                    class="img-fluid hero-image"
-                >
             </div>
 
         </div>
@@ -60,6 +46,10 @@
 
             <div class="col-md-4">
                 <div class="card h-100">
+
+                    <div class="pc-card-image">
+                        {% include 'pc_image.html' %}
+                    </div>
 
                     <div class="card-body">
                         <h5 class="card-title">
