@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Admin Dashboard - PothosPCs{% endblock %}
@@ -15,12 +14,43 @@
         <h2>Admin Dashboard</h2>
 
         <p class="text-muted">Welcome, {{ session.employee_name }}.</p>
+        <div class="row g-3 mb-4" style="max-width: 650px;">
+            <div class="col-sm-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="text-muted mb-1">Orders</h6>
+                        <h3 class="mb-0">{{ totals.order_count }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="text-muted mb-1">Revenue</h6>
+                        <h3 class="mb-0">${{ "%.2f"|format(totals.revenue) }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="text-muted mb-1">Customers</h6>
+                        <h3 class="mb-0">{{ customers.customer_count }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
 
+        {% if top_pc %}
+        <p class="text-muted">
+            Best seller: <strong>{{ top_pc.model_name }}</strong>
+            ({{ top_pc.units_sold }} sold)
+        </p>
+        {% endif %}
         <div class="row g-3" style="max-width: 650px;">
 
             <div class="col-sm-6">
-                <a class="card h-100 text-decoration-none text-reset"
-                   href="{{ url_for('admin.pcs') }}">
+                <a class="card h-100 text-decoration-none text-reset" href="{{ url_for('admin.pcs') }}">
                     <div class="card-body">
                         <h5 class="card-title">PCs</h5>
                         <p class="card-text text-muted mb-0">

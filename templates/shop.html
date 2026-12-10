@@ -13,6 +13,32 @@
             Find the perfect computer for your setup.
         </p>
     </div>
+    
+    <form method="GET" class="row g-2 mb-4">
+        <div class="col-md-5">
+            <input type="text" name="q" value="{{ search }}"
+               class="form-control" placeholder="Search by name or specs">
+        </div>
+        <div class="col-md-3">
+            <select name="type" class="form-select">
+                <option value="">All types</option>
+                {% for t in types %}
+                <option value="{{ t }}" {% if t == selected_type %}selected{% endif %}>{{ t }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <select name="sort" class="form-select">
+                <option value="">Sort by name</option>
+                <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: low to high</option>
+                <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: high to low</option>
+            </select>
+            </div>
+            <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-dark">Search</button>
+        </div>
+    </form>
 
     <div class="row g-4">
 
@@ -52,7 +78,7 @@
         {% else %}
 
         <div class="col-12 text-center">
-            <p>No PCs are currently available.</p>
+            <p>No PCs match your search.</p>
         </div>
 
         {% endfor %}
