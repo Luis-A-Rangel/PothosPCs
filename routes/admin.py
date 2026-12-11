@@ -70,7 +70,49 @@ def admin_required(view_function):
 @admin.route("/")
 @admin_required
 def dashboard():
-    return render_template("admin/dashboard.html")
+
+    connection = get_db_connection()
+
+    if connection is None:
+        abort(503)
+
+    cursor = connection.cursor(dictionary=True)
+
+    cursor.execute("""
+        SELECT COUNT(*) AS order_count,
+               COALESCE(SUM(total_price), 0) AS revenue
+        FROM Orders
+    """)
+
+    totals = cursor.fetchone()
+
+    cursor.execute("""
+        SELECT COUNT(*) AS customer_count
+        FROM Customer
+    """)
+
+    customers = cursor.fetchone()
+
+    cursor.execute("""
+        SELECT PC.model_name, SUM(OrderItem.quantity) AS units_sold
+        FROM OrderItem, PC
+        WHERE OrderItem.pc_ID = PC.pc_ID
+        GROUP BY PC.pc_ID, PC.model_name
+        ORDER BY units_sold DESC
+        LIMIT 1
+    """)
+
+    top_pc = cursor.fetchone()
+
+    cursor.close()
+    connection.close()
+
+    return render_template(
+        "admin/dashboard.html",
+        totals=totals,
+        customers=customers,
+        top_pc=top_pc
+    )
 
 
 # =========================

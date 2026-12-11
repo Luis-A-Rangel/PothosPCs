@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Admin Dashboard - PothosPCs{% endblock %}
@@ -15,38 +14,90 @@
         <h2>Admin Dashboard</h2>
 
         <p class="text-muted">
-            Welcome, {{ session.employee_name }}. Store stats (orders, revenue,
-            break-fix requests) will show up here soon.
+            Welcome, {{ session.employee_name }}.
         </p>
 
+        <!-- STORE STATISTICS -->
+        <div class="row g-3 mb-4" style="max-width: 850px;">
+
+            <div class="col-sm-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="text-muted mb-1">Orders</h6>
+                        <h3 class="mb-0">{{ totals.order_count }}</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="text-muted mb-1">Revenue</h6>
+                        <h3 class="mb-0">
+                            ${{ "%.2f"|format(totals.revenue) }}
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="text-muted mb-1">Customers</h6>
+                        <h3 class="mb-0">{{ customers.customer_count }}</h3>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- BEST SELLING PC -->
+        {% if top_pc %}
+        <p class="text-muted">
+            Best seller:
+            <strong>{{ top_pc.model_name }}</strong>
+            ({{ top_pc.units_sold }} sold)
+        </p>
+        {% endif %}
+
+        <!-- MANAGEMENT SECTIONS -->
         <div class="row g-3" style="max-width: 850px;">
 
             <!-- PC MANAGEMENT -->
             <div class="col-sm-6">
                 <a class="card h-100 text-decoration-none text-reset"
                    href="{{ url_for('admin.pcs') }}">
+
                     <div class="card-body">
                         <h5 class="card-title">PCs</h5>
+
                         <p class="card-text text-muted mb-0">
-                            See every PC, available or sold, and add or edit them.
+                            Add, edit and view every PC in the catalog.
                         </p>
                     </div>
+
                 </a>
             </div>
 
             <!-- EMPLOYEE MANAGEMENT -->
             {% if session.employee_role == 'Administrator' %}
+
             <div class="col-sm-6">
                 <a class="card h-100 text-decoration-none text-reset"
                    href="{{ url_for('admin.employees_list') }}">
+
                     <div class="card-body">
                         <h5 class="card-title">Employee Management</h5>
+
                         <p class="card-text text-muted mb-0">
-                            View employees, add new employees, and manage their roles.
+                            View employees, add new employees,
+                            and manage their roles.
                         </p>
                     </div>
+
                 </a>
             </div>
+
             {% endif %}
 
         </div>
