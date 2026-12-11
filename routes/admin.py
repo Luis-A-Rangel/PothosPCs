@@ -73,6 +73,42 @@ def dashboard():
 
 
 # =========================
+# EMPLOYEE MANAGEMENT
+# =========================
+
+@admin.route("/employees")
+@admin_required
+def employees_list():
+
+    # Only Administrators can manage employees
+    if session.get("employee_role") != "Administrator":
+        abort(403)
+
+    connection = get_db_connection()
+
+    if connection is None:
+        abort(503)
+
+    cursor = connection.cursor(dictionary=True)
+
+    cursor.execute("""
+        SELECT emp_ID, first_name, last_name, email, role
+        FROM Employee
+        ORDER BY last_name, first_name
+    """)
+
+    employees = cursor.fetchall()
+
+    cursor.close()
+    connection.close()
+
+    return render_template(
+        "admin/employees.html",
+        employees=employees
+    )
+
+
+# =========================
 # VIEW ALL PCS
 # =========================
 

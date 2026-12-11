@@ -19,8 +19,9 @@
             break-fix requests) will show up here soon.
         </p>
 
-        <div class="row g-3" style="max-width: 650px;">
+        <div class="row g-3" style="max-width: 850px;">
 
+            <!-- PC MANAGEMENT -->
             <div class="col-sm-6">
                 <a class="card h-100 text-decoration-none text-reset"
                    href="{{ url_for('admin.pcs') }}">
@@ -32,6 +33,21 @@
                     </div>
                 </a>
             </div>
+
+            <!-- EMPLOYEE MANAGEMENT -->
+            {% if session.employee_role == 'Administrator' %}
+            <div class="col-sm-6">
+                <a class="card h-100 text-decoration-none text-reset"
+                   href="{{ url_for('admin.employees_list') }}">
+                    <div class="card-body">
+                        <h5 class="card-title">Employee Management</h5>
+                        <p class="card-text text-muted mb-0">
+                            View employees, add new employees, and manage their roles.
+                        </p>
+                    </div>
+                </a>
+            </div>
+            {% endif %}
 
         </div>
 

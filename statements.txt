@@ -49,6 +49,32 @@ CREATE TABLE Employee (
 );
 
 
+INSERT INTO Employee
+(first_name, last_name, role, email, password)
+VALUES
+(
+    'Alex',
+    'Morgan',
+    'Administrator',
+    'admin@pothospcs.com',
+    'pbkdf2:sha256:600000$a491db83bfbe559b$eba862f713b7216990e5d530e73158250c8d685bea65c5ec36327624bdfe65c3'
+),
+(
+    'Jordan',
+    'Lee',
+    'Employee',
+    'jordan.lee@pothospcs.com',
+    'pbkdf2:sha256:600000$62562a4270a36121$a7cee53d7381c33e55e2f673e60dd4d8941595713f2683d48ce96ba4757e53e2'
+),
+(
+    'Taylor',
+    'Brooks',
+    'Employee',
+    'taylor.brooks@pothospcs.com',
+    'pbkdf2:sha256:600000$b71247f1f7fe6c64$476b10fe748d651262b654974ea294b152af3e3ba533814b43d67b60eac94430'
+);
+
+
 -- =========================
 -- 2. FIRST-LEVEL DEPENDENT TABLES
 -- =========================
@@ -133,6 +159,36 @@ VALUES
     'A great entry point into PC gaming. Plays popular titles smoothly at 1080p and has room to upgrade as your needs grow.',
     NULL,
     FALSE
+),
+(
+    'Gaming PC Ultra',
+    1899.99,
+    'AMD Ryzen 9, 32GB RAM, NVIDIA RTX 4080',
+    'Gaming',
+    'High-performance gaming for demanding players.',
+    'Designed for high-end gaming, streaming, and demanding applications. Features a powerful Ryzen 9 processor and RTX 4080 graphics card.',
+    NULL,
+    TRUE
+),
+(
+    'Office PC Essential',
+    549.99,
+    'Intel Core i5, 16GB RAM, 512GB SSD',
+    'Office',
+    NULL,
+    'A dependable desktop for everyday office work, browsing, video calls, and multitasking.',
+    NULL,
+    FALSE
+),
+(
+    'Creator PC Studio',
+    1499.99,
+    'AMD Ryzen 7, 32GB RAM, NVIDIA RTX 4070',
+    'Workstation',
+    'Built for creativity and productivity.',
+    'A versatile workstation for photo editing, video production, graphic design, and other creative workloads.',
+    NULL,
+    TRUE
 );
 
 
