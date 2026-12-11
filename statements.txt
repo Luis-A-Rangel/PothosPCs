@@ -257,3 +257,7 @@ UPDATE PC SET image='budget-gaming-pc.jpeg' WHERE model_name='Budget Gaming PC';
 UPDATE PC SET image='gaming-pc-ultra.jpeg' WHERE model_name='Gaming PC Ultra';
 UPDATE PC SET image='office-pc-essential.jpeg' WHERE model_name='Office PC Essential';
 UPDATE PC SET image='creator-pc-studio.jpeg' WHERE model_name='Creator PC Studio';
+
+-- Demo logins: Jordan is a Manager, Taylor stays an Employee (password Employee123!)
+UPDATE Employee SET role='Manager', password='scrypt:32768:8:1$OPXqmA177qf3o2As$5568b7f2b7b3277a6c47ab290cd0e03157fb6d69e95092b366a4d35612f72aae8e67029b73c6b509c36dad9711d308d02c3834c637e6350638a802d63ef1d445' WHERE email='jordan.lee@pothospcs.com';
+UPDATE Employee SET password='scrypt:32768:8:1$OPXqmA177qf3o2As$5568b7f2b7b3277a6c47ab290cd0e03157fb6d69e95092b366a4d35612f72aae8e67029b73c6b509c36dad9711d308d02c3834c637e6350638a802d63ef1d445' WHERE email='taylor.brooks@pothospcs.com';
