@@ -185,3 +185,6 @@ The employee creation form includes the following validation:
 - First and last names cannot exceed 100 characters.
 - Email addresses cannot exceed 255 characters and must pass email validation.
 - Employee email addresses must be
+## Product Photos
+
+PC product photos are stored in `static/images/` and linked to each PC through the `image` column. `statements.txt` sets these filenames when the database is created, so rebuilding the database keeps the photos. Customers see them on the Home and Shop pages. Employees can replace a photo from the PC edit page. The photos are sample images used for demonstration only.
