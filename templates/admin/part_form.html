@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {{ 'Edit Part' if editing else 'Add Part' }} - PothosPCs
+{% endblock %}
+
+{% block content %}
+
+<div class="account-layout">
+
+    {% set active = 'parts_inventory' %}
+    {% include 'account_sidebar.html' %}
+
+    <main class="account-content">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+
+            <div>
+                <h2>{{ 'Edit Part' if editing else 'Add Part' }}</h2>
+
+                <p class="text-muted mb-0">
+                    {% if editing %}
+                        Update the existing part information.
+                    {% else %}
+                        Add a new part to the inventory.
+                    {% endif %}
+                </p>
+            </div>
+
+            <a href="{{ url_for('admin.parts_list') }}"
+               class="btn btn-outline-dark">
+                Back to Parts
+            </a>
+
+        </div>
+
+        <div class="card shadow-sm" style="max-width: 750px;">
+
+            <div class="card-body p-4">
+
+                {% if error %}
+                    <div class="alert alert-danger">
+                        {{ error }}
+                    </div>
+                {% endif %}
+
+                <form method="POST">
+
+                    <!-- PART NAME -->
+                    <div class="mb-3">
+                        <label class="form-label">Part Name</label>
+
+                        <input type="text"
+                               name="part_name"
+                               class="form-control"
+                               value="{{ form.part_name }}"
+                               maxlength="150"
+                               required>
+                    </div>
+
+                    <!-- CATEGORY -->
+                    <div class="mb-3">
+                        <label class="form-label">Category</label>
+
+                        <input type="text"
+                               name="category"
+                               class="form-control"
+                               value="{{ form.category }}"
+                               placeholder="Graphics Card, Processor, Memory..."
+                               maxlength="100"
+                               required>
+                    </div>
+
+                    <!-- COST -->
+                    <div class="mb-3">
+                        <label class="form-label">Part Cost ($)</label>
+
+                        <input type="number"
+                               name="price"
+                               class="form-control"
+                               value="{{ form.price }}"
+                               min="0"
+                               max="99999999.99"
+                               step="0.01"
+                               required>
+                    </div>
+
+                    <!-- AVAILABILITY -->
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Availability Status
+                        </label>
+
+                        <select name="availability_status"
+                                class="form-select"
+                                required>
+
+                            {% for status in availability_options %}
+
+                                <option value="{{ status }}"
+                                    {% if form.availability_status == status %}
+                                        selected
+                                    {% endif %}>
+                                    {{ status }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <!-- ETA -->
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Estimated Arrival Date
+                        </label>
+
+                        <input type="date"
+                               name="eta"
+                               class="form-control"
+                               value="{{ form.eta }}">
+
+                        <div class="form-text">
+                            Required for parts that are On Order.
+                            Leave blank for parts that are In Stock.
+                        </div>
+                    </div>
+
+                    <!-- SUPPLIER -->
+                    <div class="mb-4">
+                        <label class="form-label">Supplier</label>
+
+                        <select name="supplier_ID"
+                                class="form-select"
+                                required>
+
+                            <option value="">Select Supplier</option>
+
+                            {% for supplier in suppliers %}
+
+                                <option value="{{ supplier.supplier_ID }}"
+                                    {% if form.supplier_ID|string == supplier.supplier_ID|string %}
+                                        selected
+                                    {% endif %}>
+                                    {{ supplier.supplier_name }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <!-- FORM BUTTONS -->
+                    <div class="d-flex gap-2">
+
+                        <button type="submit" class="btn btn-dark">
+                            {{ 'Save Changes' if editing else 'Add Part' }}
+                        </button>
+
+                        <a href="{{ url_for('admin.parts_list') }}"
+                           class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,453 @@
+{% extends "base.html" %}
+
+{% block title %}Service Details - PothosPCs{% endblock %}
+
+{% block content %}
+
+<div class="account-layout">
+
+    {% set active = 'service_management' %}
+    {% include 'account_sidebar.html' %}
+
+    <main class="account-content">
+
+        <!-- PAGE HEADER -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+
+            <div>
+                <h2>Service #{{ service.service_ID }}</h2>
+
+                <p class="text-muted mb-0">
+                    View service information, employees, and required parts.
+                </p>
+            </div>
+
+            <div class="d-flex gap-2">
+
+                <a href="{{ url_for('admin.edit_service', service_id=service.service_ID) }}"
+                   class="btn btn-dark">
+                    Edit Service
+                </a>
+
+                <a href="{{ url_for('admin.services_list') }}"
+                   class="btn btn-outline-dark">
+                    Back to Services
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- SERVICE INFORMATION -->
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-body">
+
+                <h5 class="mb-3">Service Information</h5>
+
+                <div class="row">
+
+                    <div class="col-md-6">
+
+                        <p>
+                            <strong>Service Type:</strong>
+                            {{ service.service_type }}
+                        </p>
+
+                        <p>
+                            <strong>PC Model:</strong>
+                            {{ service.model_name }}
+                        </p>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <p>
+                            <strong>Estimated Completion:</strong>
+                            {{ service.eta.strftime('%m/%d/%Y') }}
+
+                            {% if service.eta < today and service.status != 'Completed' %}
+                                <span class="badge bg-danger">
+                                    Overdue
+                                </span>
+                            {% endif %}
+                        </p>
+
+                        <p>
+                            <strong>Status:</strong>
+
+                            {% if service.status == 'Completed' %}
+                                <span class="badge bg-success">
+                                    Completed
+                                </span>
+
+                            {% elif service.status == 'In Progress' %}
+                                <span class="badge bg-primary">
+                                    In Progress
+                                </span>
+
+                            {% elif service.status == 'Waiting for Parts' %}
+                                <span class="badge bg-warning text-dark">
+                                    Waiting for Parts
+                                </span>
+
+                            {% else %}
+                                <span class="badge bg-secondary">
+                                    {{ service.status }}
+                                </span>
+                            {% endif %}
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- SERVICE COSTS -->
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-4">
+
+                <div class="card shadow-sm h-100">
+
+                    <div class="card-body">
+
+                        <h6 class="text-muted">Labor Cost</h6>
+
+                        <h3 class="mb-0">
+                            ${{ "%.2f"|format(service.labor_cost) }}
+                        </h3>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="card shadow-sm h-100">
+
+                    <div class="card-body">
+
+                        <h6 class="text-muted">Estimated Parts Cost</h6>
+
+                        <h3 class="mb-0">
+                            ${{ "%.2f"|format(parts_cost) }}
+                        </h3>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="card shadow-sm h-100">
+
+                    <div class="card-body">
+
+                        <h6 class="text-muted">Estimated Total Cost</h6>
+
+                        <h3 class="mb-0">
+                            ${{ "%.2f"|format(total_cost) }}
+                        </h3>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ASSIGNED EMPLOYEES -->
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-body">
+
+                <h5 class="mb-3">Assigned Employees</h5>
+
+                <!-- ASSIGN EMPLOYEE FORM -->
+                {% if available_employees %}
+
+                    <form method="POST"
+                        action="{{ url_for('admin.assign_employee', service_id=service.service_ID) }}"
+                        class="row g-2 align-items-end mb-4">
+
+                        <div class="col-md-8">
+
+                            <label class="form-label">Select Employee</label>
+
+                            <select name="emp_ID" class="form-select" required>
+
+                                <option value="">Select an Employee</option>
+
+                                {% for employee in available_employees %}
+
+                                    <option value="{{ employee.emp_ID }}">
+                                        {{ employee.first_name }}
+                                        {{ employee.last_name }}
+                                        ({{ employee.role }})
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <button type="submit" class="btn btn-dark w-100">
+                                Assign Employee
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                {% else %}
+
+                    <p class="text-muted">
+                        No additional employees available for assignment.
+                    </p>
+
+                {% endif %}
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead>
+                            <tr>
+                                <th>Employee ID</th>
+                                <th>Employee Name</th>
+                                <th>Role</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for employee in assigned_employees %}
+
+                                <tr>
+
+                                    <td>{{ employee.emp_ID }}</td>
+
+                                    <td>
+                                        {{ employee.first_name }}
+                                        {{ employee.last_name }}
+                                    </td>
+
+                                    <td>{{ employee.role }}</td>
+
+                                    <td>
+                                        <form method="POST"
+                                            action="{{ url_for('admin.remove_employee',
+                                                                service_id=service.service_ID,
+                                                                emp_id=employee.emp_ID) }}"
+                                            onsubmit="return confirm('Remove this employee from the service?');">
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger">
+                                                Remove
+                                            </button>
+
+                                        </form>
+                                    </td>
+
+                                </tr>
+
+                            {% else %}
+
+                                <tr>
+                                    <td colspan="4"
+                                        class="text-center text-muted">
+                                        No employees assigned to this service.
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ASSIGNED PARTS -->
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-body">
+
+                <h5 class="mb-3">Required Parts</h5>
+
+                <!-- ASSIGN PART FORM -->
+                {% if available_parts %}
+
+                    <form method="POST"
+                        action="{{ url_for('admin.assign_part', service_id=service.service_ID) }}"
+                        class="row g-2 align-items-end mb-4">
+
+                        <div class="col-md-8">
+
+                            <label class="form-label">Select Part</label>
+
+                            <select name="part_ID" class="form-select" required>
+
+                                <option value="">Select a Part</option>
+
+                                {% for part in available_parts %}
+
+                                    <option value="{{ part.part_ID }}">
+                                        {{ part.part_name }}
+                                        - ${{ "%.2f"|format(part.price) }}
+                                        ({{ part.availability_status }})
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <button type="submit" class="btn btn-dark w-100">
+                                Assign Part
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                {% else %}
+
+                    <p class="text-muted">
+                        No additional parts available for assignment.
+                    </p>
+
+                {% endif %}
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead>
+                            <tr>
+                                <th>Part ID</th>
+                                <th>Part Name</th>
+                                <th>Category</th>
+                                <th>Cost</th>
+                                <th>Availability</th>
+                                <th>ETA</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for part in assigned_parts %}
+
+                                <tr>
+
+                                    <td>{{ part.part_ID }}</td>
+
+                                    <td>{{ part.part_name }}</td>
+
+                                    <td>{{ part.category }}</td>
+
+                                    <td>
+                                        ${{ "%.2f"|format(part.price) }}
+                                    </td>
+
+                                    <td>
+
+                                        {% if part.availability_status == 'In Stock' %}
+
+                                            <span class="badge bg-success">
+                                                In Stock
+                                            </span>
+
+                                        {% elif part.availability_status == 'On Order' %}
+
+                                            <span class="badge bg-warning text-dark">
+                                                On Order
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="badge bg-danger">
+                                                {{ part.availability_status }}
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+
+                                        {% if part.eta %}
+                                            {{ part.eta.strftime('%m/%d/%Y') }}
+                                        {% else %}
+                                            N/A
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+
+                                        <form method="POST"
+                                            action="{{ url_for('admin.remove_part',
+                                                                service_id=service.service_ID,
+                                                                part_id=part.part_ID) }}"
+                                            onsubmit="return confirm('Remove this part from the service?');">
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger">
+                                                Remove
+                                            </button>
+
+                                        </form>
+
+                                    </td>
+
+                                </tr>
+
+                            {% else %}
+
+                                <tr>
+                                    <td colspan="7"
+                                        class="text-center text-muted">
+                                        No parts assigned to this service.
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+{% endblock %}

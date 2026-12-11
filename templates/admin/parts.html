@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Parts Inventory - PothosPCs{% endblock %}
+
+{% block content %}
+
+<div class="account-layout">
+
+    {% set active = 'parts_inventory' %}
+    {% include 'account_sidebar.html' %}
+
+    <main class="account-content">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+
+            <div>
+                <h2>Parts Inventory</h2>
+                <p class="text-muted mb-0">
+                    View and manage parts used for PC builds and repairs.
+                </p>
+            </div>
+
+            <div class="d-flex gap-2">
+
+                <a href="{{ url_for('admin.add_part') }}"
+                class="btn btn-dark">
+                    + Add Part
+                </a>
+
+                <a href="{{ url_for('admin.dashboard') }}"
+                class="btn btn-outline-dark">
+                    Back to Dashboard
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="card shadow-sm">
+
+            <div class="card-body">
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead>
+                            <tr>
+                                <th>Part ID</th>
+                                <th>Part Name</th>
+                                <th>Category</th>
+                                <th>Cost</th>
+                                <th>Availability</th>
+                                <th>ETA</th>
+                                <th>Supplier</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for part in parts %}
+
+                                <tr>
+
+                                    <td>{{ part.part_ID }}</td>
+
+                                    <td>{{ part.part_name }}</td>
+
+                                    <td>{{ part.category }}</td>
+
+                                    <td>
+                                        ${{ "%.2f"|format(part.price) }}
+                                    </td>
+
+                                    <td>
+
+                                        {% if part.availability_status == 'In Stock' %}
+
+                                            <span class="badge bg-success">
+                                                In Stock
+                                            </span>
+
+                                        {% elif part.availability_status == 'On Order' %}
+
+                                            <span class="badge bg-warning text-dark">
+                                                On Order
+                                            </span>
+
+                                        {% elif part.availability_status == 'Out of Stock' %}
+
+                                            <span class="badge bg-danger">
+                                                Out of Stock
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="badge bg-secondary">
+                                                {{ part.availability_status }}
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+                                        {% if part.eta %}
+                                            {{ part.eta.strftime('%m/%d/%Y') }}
+                                        {% else %}
+                                            N/A
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        <a href="{{ url_for('admin.edit_part', part_id=part.part_ID) }}"
+                                        class="btn btn-sm btn-outline-dark">
+                                            Edit
+                                        </a>
+                                    </td>
+
+                                </tr>
+
+                            {% else %}
+
+                                <tr>
+                                    <td colspan="8" class="text-center text-muted">
+                                        No parts found.
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+{% endblock %}

@@ -1,4 +1,3 @@
-
 <!-- ACCOUNT SIDEBAR -->
 <aside class="account-sidebar">
 
@@ -39,6 +38,26 @@
                href="{{ url_for('admin.add_pc') }}">
                 Add PC
             </a>
+
+            <a class="nav-link {% if active == 'parts_inventory' %}active{% endif %}"
+               href="{{ url_for('admin.parts_list') }}">
+                Parts Inventory
+            </a>
+
+            <a class="nav-link {% if active == 'service_management' %}active{% endif %}"
+            href="{{ url_for('admin.services_list') }}">
+                Service Management
+            </a>
+
+            {% if session.employee_role == 'Administrator' %}
+
+                <a class="nav-link {% if active == 'employee_management' %}active{% endif %}"
+                   href="{{ url_for('admin.employees_list') }}">
+                    Employee Management
+                </a>
+
+            {% endif %}
+
         {% endif %}
 
     </nav>
