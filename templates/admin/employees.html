@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Employee Management - PothosPCs{% endblock %}
@@ -21,10 +20,19 @@
                 </p>
             </div>
 
-            <a href="{{ url_for('admin.dashboard') }}"
-               class="btn btn-outline-dark">
-                Back to Dashboard
-            </a>
+            <div class="d-flex gap-2">
+
+                <a href="{{ url_for('admin.add_employee') }}"
+                class="btn btn-dark">
+                    + Add Employee
+                </a>
+
+                <a href="{{ url_for('admin.dashboard') }}"
+                class="btn btn-outline-dark">
+                    Back to Dashboard
+                </a>
+
+            </div>
 
         </div>
 
@@ -42,6 +50,7 @@
                                 <th>Name</th>
                                 <th>Email</th>
                                 <th>Role</th>
+                                <th>Change Role</th>
                             </tr>
                         </thead>
 
@@ -60,6 +69,7 @@
 
                                     <td>{{ employee.email }}</td>
 
+                                    <!-- CURRENT ROLE -->
                                     <td>
                                         {% if employee.role == 'Administrator' %}
                                             <span class="badge bg-danger">
@@ -76,12 +86,60 @@
                                         {% endif %}
                                     </td>
 
+                                    <!-- CHANGE EMPLOYEE ROLE -->
+                                    <td>
+
+                                        {% if employee.emp_ID == session.employee_id %}
+
+                                            <span class="text-muted small">
+                                                Your Account
+                                            </span>
+
+                                        {% else %}
+
+                                            <form method="POST"
+                                                  action="{{ url_for('admin.change_employee_role', emp_id=employee.emp_ID) }}"
+                                                  class="d-flex gap-2"
+                                                  onsubmit="return confirm('Are you sure you want to change this employee\'s role?');">
+
+                                                <select name="role"
+                                                        class="form-select form-select-sm"
+                                                        required>
+
+                                                    <option value="Employee"
+                                                        {% if employee.role == 'Employee' %}selected{% endif %}>
+                                                        Employee
+                                                    </option>
+
+                                                    <option value="Manager"
+                                                        {% if employee.role == 'Manager' %}selected{% endif %}>
+                                                        Manager
+                                                    </option>
+
+                                                    <option value="Administrator"
+                                                        {% if employee.role == 'Administrator' %}selected{% endif %}>
+                                                        Administrator
+                                                    </option>
+
+                                                </select>
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-dark">
+                                                    Save
+                                                </button>
+
+                                            </form>
+
+                                        {% endif %}
+
+                                    </td>
+
                                 </tr>
 
                             {% else %}
 
                                 <tr>
-                                    <td colspan="4" class="text-center text-muted">
+                                    <td colspan="5" class="text-center text-muted">
                                         No employees found.
                                     </td>
                                 </tr>

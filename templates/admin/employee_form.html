@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Add Employee - PothosPCs{% endblock %}
+
+{% block content %}
+
+<div class="account-layout">
+
+    {% set active = 'employee_management' %}
+    {% include 'account_sidebar.html' %}
+
+    <main class="account-content">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+
+            <div>
+                <h2>Add Employee</h2>
+                <p class="text-muted mb-0">
+                    Create a new employee account and assign their role.
+                </p>
+            </div>
+
+            <a href="{{ url_for('admin.employees_list') }}"
+               class="btn btn-outline-dark">
+                Back to Employees
+            </a>
+
+        </div>
+
+        <div class="card shadow-sm" style="max-width: 750px;">
+
+            <div class="card-body p-4">
+
+                {% if error %}
+                    <div class="alert alert-danger">
+                        {{ error }}
+                    </div>
+                {% endif %}
+
+                <form method="POST">
+
+                    <div class="row">
+
+                        <!-- FIRST NAME -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                First Name
+                            </label>
+
+                            <input type="text"
+                                   name="first_name"
+                                   class="form-control"
+                                   value="{{ form.first_name }}"
+                                   maxlength="100"
+                                   required>
+                        </div>
+
+                        <!-- LAST NAME -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                Last Name
+                            </label>
+
+                            <input type="text"
+                                   name="last_name"
+                                   class="form-control"
+                                   value="{{ form.last_name }}"
+                                   maxlength="100"
+                                   required>
+                        </div>
+
+                    </div>
+
+                    <!-- EMAIL ADDRESS -->
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Email Address
+                        </label>
+
+                        <input type="email"
+                               name="email"
+                               class="form-control"
+                               value="{{ form.email }}"
+                               maxlength="255"
+                               required>
+
+                    </div>
+
+                    <!-- EMPLOYEE ROLE -->
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Employee Role
+                        </label>
+
+                        <select name="role"
+                                class="form-select"
+                                required>
+
+                            {% for role in allowed_roles %}
+
+                                <option value="{{ role }}"
+                                    {% if form.role == role %}selected{% endif %}>
+                                    {{ role }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <!-- PASSWORD -->
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Password
+                        </label>
+
+                        <input type="password"
+                               name="password"
+                               class="form-control"
+                               minlength="8"
+                               autocomplete="new-password"
+                               required>
+
+                        <div class="form-text">
+                            Password must contain at least 8 characters.
+                        </div>
+
+                    </div>
+
+                    <!-- CONFIRM PASSWORD -->
+                    <div class="mb-4">
+
+                        <label class="form-label">
+                            Confirm Password
+                        </label>
+
+                        <input type="password"
+                               name="confirm_password"
+                               class="form-control"
+                               minlength="8"
+                               autocomplete="new-password"
+                               required>
+
+                    </div>
+
+                    <!-- SUBMIT BUTTON -->
+                    <button type="submit"
+                            class="btn btn-dark w-100">
+                        Create Employee
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+{% endblock %}

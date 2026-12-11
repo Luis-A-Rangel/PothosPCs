@@ -1,6 +1,8 @@
 # PothosPCs
 
-A Flask + MySQL storefront for custom-built PCs. Customers can browse and view PCs, register and log in, manage a shopping cart, check out, and view their account and order history. Employees with authorized roles can access the employee dashboard and administrative features to manage PC inventory.
+A Flask + MySQL storefront for custom-built PCs. Customers can browse, search, filter, and sort PCs, register and log in, manage a shopping cart, check out, and view their account and order history.
+
+Employees with authorized roles can access the administrative dashboard, view store statistics, and manage the PC catalog. Administrators also have access to Employee Management, where they can view employees, create employee accounts, and manage employee roles.
 
 ## Requirements
 
@@ -41,7 +43,11 @@ mysql -u testuser -p pothos_pcs < statements.txt
 
 Enter the database user's password when prompted.
 
-**Important:** The SQL file contains table creation and sample data statements. Review the script before executing it on a database containing data you want to keep.
+The SQL file also initializes the employee accounts, including the initial Administrator account. Employee passwords are stored as password hashes rather than plaintext.
+
+Additional employee accounts can be created through the Employee Management page after logging in as an Administrator.
+
+**Important:** The SQL file contains DROP TABLE statements, table creation statements, and sample data. Executing this file will reset the existing database tables and delete their stored data. Review the script before executing it on a database containing data you want to keep.
 
 ### 4. Configure the Database Connection
 
@@ -85,23 +91,7 @@ Install the required dependencies:
 pip install flask mysql-connector-python
 ```
 
-### 6. Create an Administrator Account
-
-Each developer using a separate local database must create an Administrator employee account to access the administrative dashboard.
-
-Run the administrator setup script:
-
-```bash
-python create_admin.py
-```
-
-Follow the prompts to enter the employee's first name, last name, email, and password.
-
-The script creates an employee with the `Administrator` role. Passwords are hashed before being stored in the database.
-
-After creating the account, use the Employee Login page to access the administrative features.
-
-### 7. Run the Application
+### 6. Run the Application
 
 Make sure MySQL is running and the Python virtual environment is activated.
 
@@ -117,76 +107,81 @@ http://127.0.0.1:5000
 
 The application should now be running locally.
 
-## Running the Application
+## Customer Login
 
-To start the application again after the initial setup:
+Customers can create an account directly through the website.
 
-1. Start MySQL or MariaDB.
-2. Open a terminal in the project folder.
-3. Activate the Python virtual environment.
-4. Run:
+1. Open the website.
+2. Click Register.
+3. Complete the registration form.
+4. Navigate to the Customer Login page.
+5. Enter the registered email address and password.
+6. Click Login.
 
-```bash
-python app.py
-```
+Customers can browse PCs, manage their shopping cart, place orders, and view their account information and order history.
 
-5. Open http://127.0.0.1:5000 in your browser.
+## Employee Login
 
-## Software Versions
+Employee accounts are separate from customer accounts. Only employees assigned the Manager or Administrator role can log in to access the administrative area.
 
-Record the versions used during development and testing:
+The initial Administrator account is initialized through `statements.txt` during database setup. A separate Administrator account creation script is not required.
 
-- Python: 3.14.2
-- MySQL or MariaDB: 9.6.0
-- Flask: 3.1.3
-- mysql-connector-python: 26.10.0
-- Bootstrap: 5.3.3
+To access the administrative dashboard:
 
-To check your Python version:
+1. Open http://127.0.0.1:5000 in your browser.
+2. Navigate to the Login page.
+3. Select the Employee Login option.
+4. Enter the email address and password associated with an authorized employee account found in the emp_login_credentials.txt file.
+5. Click Login.
+6. Navigate to the Admin Dashboard.
 
-```bash
-python --version
-```
+Use the initial Administrator credentials provided by the project team when accessing the administrative area for the first time.
 
-To check your MySQL or MariaDB version, execute this query in MySQL:
+Customer accounts cannot be used to access the administrative dashboard.
 
-```sql
-SELECT VERSION();
-```
+## Employee Roles and Permissions
 
-To check the installed Flask and MySQL connector versions:
+Administrative access is determined by the employee's assigned role in the `Employee` table.
 
-```bash
-pip show flask
-pip show mysql-connector-python
-```
+| Role | Permissions |
+| --- | --- |
+| Administrator | Access the administrative dashboard, store statistics, PC management, and Employee Management. Can create employee accounts and change employee roles. |
+| Manager | Access the administrative dashboard, store statistics, and PC management. Cannot create employee accounts or change employee roles. |
+| Employee | Does not have access to the administrative dashboard. |
+| Customer | Access customer storefront and account features only. |
 
-## Project Layout
+Employee Management is restricted to employees with the Administrator role.
 
-```text
-pothosPCs/
-│
-├── app.py                  # Flask application entry point
-├── db.py                   # MySQL database connection
-├── create_admin.py         # Local Administrator account setup
-├── statements.txt          # Database schema and sample data
-├── perms.txt               # Database and user setup
-├── README.md               # Project documentation
-│
-├── routes/                 # Flask application routes and blueprints
-│
-├── templates/              # Jinja HTML templates
-│   └── admin/              # Administrative dashboard templates
-│
-├── static/                 # CSS, images, and other static files
-│
-└── .venv/                  # Python virtual environment (local)
-```
+Administrative permissions are verified on the server using the employee's current role stored in the database.
 
-## Additional Notes
+## Employee Management
 
-- Each developer using a separate local database must configure their own database connection and create their own Administrator account.
-- Customer accounts and employee accounts are separate.
-- Administrative access is restricted to employees with the `Manager` or `Administrator` role.
-- The application uses Flask, Jinja templates, Bootstrap, and MySQL.
-- Do not commit real passwords or sensitive database credentials to the repository.
+Administrators can manage employee accounts directly through the website without manually executing SQL statements.
+
+To access Employee Management:
+
+1. Log in using an Administrator account.
+2. Navigate to the Admin Dashboard.
+3. Select Employee Management.
+
+The Employee Management page displays employee IDs, names, email addresses, and assigned roles. Employees are sorted alphabetically by last name and then by first name.
+
+### Creating Employee Accounts
+
+Administrators can create new employee accounts through the Employee Management page.
+
+1. Navigate to Employee Management.
+2. Click + Add Employee.
+3. Enter the employee's first name, last name, and email address.
+4. Select the employee's assigned role.
+5. Enter and confirm the employee's password.
+6. Click Create Employee.
+
+New employee accounts are stored in the `Employee` table.
+
+The employee creation form includes the following validation:
+
+- All fields are required.
+- First and last names cannot exceed 100 characters.
+- Email addresses cannot exceed 255 characters and must pass email validation.
+- Employee email addresses must be

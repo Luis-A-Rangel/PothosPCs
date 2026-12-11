@@ -11,6 +11,7 @@ from flask import (
 
 from db import get_db_connection
 from mysql.connector import Error as MySQLError
+from werkzeug.security import generate_password_hash
 
 admin = Blueprint("admin", __name__)
 
@@ -148,6 +149,190 @@ def employees_list():
     return render_template(
         "admin/employees.html",
         employees=employees
+    )
+
+
+# =========================
+# CHANGE EMPLOYEE ROLE
+# =========================
+
+@admin.route("/employees/<int:emp_id>/role", methods=["POST"])
+@admin_required
+def change_employee_role(emp_id):
+
+    # Only Administrators can change employee roles
+    if session.get("employee_role") != "Administrator":
+        abort(403)
+
+    # Prevent Administrators from changing their own role
+    if emp_id == session["employee_id"]:
+        abort(403)
+
+    new_role = request.form.get("role", "").strip()
+
+    allowed_roles = [
+        "Employee",
+        "Manager",
+        "Administrator"
+    ]
+
+    # Make sure the selected role is valid
+    if new_role not in allowed_roles:
+        abort(400)
+
+    connection = get_db_connection()
+
+    if connection is None:
+        abort(503)
+
+    cursor = connection.cursor(dictionary=True)
+
+    # Make sure the employee exists
+    cursor.execute("""
+        SELECT emp_ID
+        FROM Employee
+        WHERE emp_ID = %s
+    """, (emp_id,))
+
+    employee = cursor.fetchone()
+
+    if employee is None:
+        cursor.close()
+        connection.close()
+        abort(404)
+
+    # Update the employee's role
+    cursor.execute("""
+        UPDATE Employee
+        SET role = %s
+        WHERE emp_ID = %s
+    """, (new_role, emp_id))
+
+    connection.commit()
+
+    cursor.close()
+    connection.close()
+
+    return redirect(url_for("admin.employees_list"))
+
+
+# =========================
+# ADD EMPLOYEE
+# =========================
+
+@admin.route("/employees/new", methods=["GET", "POST"])
+@admin_required
+def add_employee():
+
+    # Only Administrators can create employee accounts
+    if session.get("employee_role") != "Administrator":
+        abort(403)
+
+    error = None
+
+    form = {
+        "first_name": "",
+        "last_name": "",
+        "email": "",
+        "role": "Employee"
+    }
+
+    allowed_roles = [
+        "Employee",
+        "Manager",
+        "Administrator"
+    ]
+
+    if request.method == "POST":
+
+        form = {
+            "first_name": request.form.get("first_name", "").strip(),
+            "last_name": request.form.get("last_name", "").strip(),
+            "email": request.form.get("email", "").strip().lower(),
+            "role": request.form.get("role", "").strip()
+        }
+
+        password = request.form.get("password", "")
+        confirm_password = request.form.get("confirm_password", "")
+
+        # Validate the form
+        if not all(form.values()) or not password or not confirm_password:
+            error = "Please fill in all required fields."
+
+        elif len(form["first_name"]) > 100 or len(form["last_name"]) > 100:
+            error = "Names cannot exceed 100 characters."
+
+        elif "@" not in form["email"] or len(form["email"]) > 255:
+            error = "Please enter a valid email address."
+
+        elif form["role"] not in allowed_roles:
+            error = "Please select a valid employee role."
+
+        elif len(password) < 8:
+            error = "Password must contain at least 8 characters."
+
+        elif password != confirm_password:
+            error = "Passwords do not match."
+
+        if error is None:
+
+            connection = get_db_connection()
+
+            if connection is None:
+                abort(503)
+
+            cursor = connection.cursor(dictionary=True)
+
+            # Check whether the email is already registered
+            cursor.execute("""
+                SELECT emp_ID
+                FROM Employee
+                WHERE email = %s
+            """, (form["email"],))
+
+            existing_employee = cursor.fetchone()
+
+            if existing_employee:
+                error = "An employee with this email already exists."
+
+            else:
+
+                hashed_password = generate_password_hash(password)
+
+                try:
+                    cursor.execute("""
+                        INSERT INTO Employee
+                        (first_name, last_name, email, password, role)
+                        VALUES (%s, %s, %s, %s, %s)
+                    """, (
+                        form["first_name"],
+                        form["last_name"],
+                        form["email"],
+                        hashed_password,
+                        form["role"]
+                    ))
+
+                    connection.commit()
+
+                except MySQLError as err:
+                    connection.rollback()
+
+                    if err.errno == 1062:
+                        error = "An employee with this email already exists."
+                    else:
+                        error = "Could not create the employee account."
+
+            cursor.close()
+            connection.close()
+
+            if error is None:
+                return redirect(url_for("admin.employees_list"))
+
+    return render_template(
+        "admin/employee_form.html",
+        error=error,
+        form=form,
+        allowed_roles=allowed_roles
     )
 
 
