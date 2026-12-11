@@ -10,6 +10,7 @@ from flask import (
 )
 
 from db import get_db_connection
+from mysql.connector import Error as MySQLError
 
 admin = Blueprint("admin", __name__)
 
@@ -368,3 +369,42 @@ def save_image(image):
     image.save(os.path.join(image_folder, filename))
 
     return filename
+
+
+@admin.route("/pcs/<int:pc_id>/delete", methods=["POST"])
+
+@admin_required
+def delete_pc(pc_id):
+
+    connection = get_db_connection()
+
+    if connection is None:
+        abort(503)
+
+    cursor = connection.cursor(dictionary=True)
+    error = None
+
+    try:
+        cursor.execute("DELETE FROM PC WHERE pc_ID = %s", (pc_id,))
+        connection.commit()
+    except MySQLError:
+        connection.rollback()
+        error = ("This PC can't be deleted because it appears "
+                 "in customer orders or service records.")
+
+    if error is None:
+        cursor.close()
+        connection.close()
+        return redirect(url_for("admin.pcs"))
+
+    cursor.execute("""
+        SELECT pc_ID, model_name, type, price, image, is_featured
+        FROM PC
+        ORDER BY pc_ID
+    """)
+    all_pcs = cursor.fetchall()
+
+    cursor.close()
+    connection.close()
+
+    return render_template("admin/pcs.html", pcs=all_pcs, error=error)

@@ -23,6 +23,9 @@
         <p class="text-muted">
             Manage the PC models available in your store.
         </p>
+        {% if error %}
+            <div class="alert alert-danger">{{ error }}</div>
+        {% endif %}
 
         <div class="table-responsive">
             <table class="table align-middle">
@@ -72,10 +75,19 @@
                         </td>
 
                         <td class="text-end">
-                            <a href="{{ url_for('admin.edit_pc', pc_id=pc.pc_ID) }}"
-                               class="btn btn-sm btn-outline-dark">
-                                Edit
-                            </a>
+                            <div class="d-flex justify-content-end gap-2">
+                                <a href="{{ url_for('admin.edit_pc', pc_id=pc.pc_ID) }}"
+                                    class="btn btn-sm btn-outline-dark">
+                                    Edit
+                                </a>
+                                <form method="POST"
+                                    action="{{ url_for('admin.delete_pc', pc_id=pc.pc_ID) }}"
+                                    onsubmit="return confirm('Delete this PC?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                Delete
+                                </button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
 
