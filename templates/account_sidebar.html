@@ -21,6 +21,15 @@
             </a>
         {% endif %}
 
+        {% if session.employee_id %}
+
+            <a class="nav-link {% if active == 'employee_account' %}active{% endif %}"
+            href="{{ url_for('employees.account') }}">
+                Account Information
+            </a>
+
+        {% endif %}
+
         {% if session.employee_role in ['Manager', 'Administrator'] %}
             <div class="account-sidebar-heading">Admin</div>
 

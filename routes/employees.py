@@ -40,17 +40,18 @@ def login():
 
             if employee and check_password_hash(employee["password"], password):
 
-                if employee["role"] not in ALLOWED_ADMIN_ROLES:
-                    error = "You do not have permission to access the admin area."
+                session.clear()
 
-                else:
-                    session.clear()
+                session["employee_id"] = employee["emp_ID"]
+                session["employee_name"] = employee["first_name"]
+                session["employee_role"] = employee["role"]
 
-                    session["employee_id"] = employee["emp_ID"]
-                    session["employee_name"] = employee["first_name"]
-                    session["employee_role"] = employee["role"]
-
+                # Redirect authorized employees to the Admin Dashboard
+                if employee["role"] in ALLOWED_ADMIN_ROLES:
                     return redirect(url_for("admin.dashboard"))
+
+                # Redirect regular employees to their account page
+                return redirect(url_for("employees.account"))
 
             else:
                 error = "Invalid email or password."
